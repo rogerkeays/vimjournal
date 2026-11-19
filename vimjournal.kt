@@ -144,6 +144,9 @@ fun main(args: Array<String>) {
         }
     }
 
+    usage.put("randomise", "randomise records and save them as numbered text files in the current directory")
+    if (c == "randomise") parse().sortedBy { Math.random() }.forEachIndexed { i, it -> it.makeTextFlashcards(i) }
+
     usage.put("show-durations", "append the duration of each record")
     if (c == "show-durations") parse().withDurations().forEach {
         println("${it.format()} +${it.duration}")
