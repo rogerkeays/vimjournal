@@ -366,7 +366,7 @@ fun Record.makeFlashcard(i: Int) {
 fun Record.makeTextFlashcards(i: Int) {
     // export a record as a text flashcard suitable for nokia phones
     File("00.%04d.txt".format(i)).writeText(
-        summary.trim() + "\n\n\n\n" + body + "\n\n" + seq + "\n" + tags.joinToString("\n"))
+        seq + " " + rating + "\n\n" + summary.trim() + "\n\n" + tags.joinToString(" ") + "\n\n" + body + "\n" )
 }
 
 fun Record.minutesUntil(next: Record): Int {
