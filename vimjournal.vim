@@ -129,30 +129,19 @@ autocmd FileType vimjournal nnoremap <C-n> :call FindNextAnac()<CR>
 
 " filter the current file using a regexp and display the results in a separate tab
 " if no regexp is supplied, the last search pattern is used
-function GrepHeaders(regexp, files)
-  execute 'vimgrep `^[0-9X]\{8\}_[0-9X]\{4\} .|.*'.a:regexp.'`j '.a:files
+let HEADER = '^[0-9X]\{8\}_[0-9X]\{4\} .| '
+function Grep(filter, regexp, files)
+  execute 'vimgrep `'.a:filter.a:regexp.'`j '.a:files
   call DisplayVimjournalQuickfixTab()
 endfunction
-function GrepIndentedHeaders(regexp, files)
-  execute 'vimgrep `^[0-9X]\{8\}_[0-9X]\{4\} .|  .*'.a:regexp.'`j '.a:files
-  call DisplayVimjournalQuickfixTab()
-endfunction
-function GrepOutdentedHeaders(regexp, files)
-  execute 'vimgrep `^[0-9X]\{8\}_[0-9X]\{4\} .| [^ ]\@=.*'.a:regexp.'`j '.a:files
-  call DisplayVimjournalQuickfixTab()
-endfunction
-function GrepContent(regexp, files)
-  execute 'vimgrep `'.a:regexp.'`j '.a:files
-  call DisplayVimjournalQuickfixTab()
-endfunction
-autocmd FileType vimjournal command! -nargs=1 Find call GrepHeaders(<f-args>, '%')
-autocmd FileType vimjournal command! -nargs=1 FindIndented call GrepIndentedHeaders(<f-args>, '%')
-autocmd FileType vimjournal command! -nargs=1 FindOutdented call GrepOutdentedHeaders(<f-args>, '%')
-autocmd FileType vimjournal command! -nargs=1 FindContent call GrepContent(<f-args>, '%')
-autocmd FileType vimjournal command! -nargs=1 Search call GrepHeaders(<f-args>, '%:p:h/*.log')
-autocmd FileType vimjournal command! -nargs=1 SearchIndented call GrepIndentedHeaders(<f-args>, '%:p:h/*.log')
-autocmd FileType vimjournal command! -nargs=1 SearchOutdented call GrepOutdentedHeaders(<f-args>, '%:p:h/*.log')
-autocmd FileType vimjournal command! -nargs=1 SearchContent call GrepContent(<f-args>, '%:p:h/*.log')
+autocmd FileType vimjournal command! -nargs=1 Find call Grep(HEADER.'.*', <f-args>, '%')
+autocmd FileType vimjournal command! -nargs=1 FindIndented call Grep(HEADER.' .*', <f-args>, '%')
+autocmd FileType vimjournal command! -nargs=1 FindOutdented call Grep(HEADER.'[^ ]\@=.*', <f-args>, '%')
+autocmd FileType vimjournal command! -nargs=1 FindContent call Grep('', <f-args>, '%')
+autocmd FileType vimjournal command! -nargs=1 Search call Grep(HEADER.'.*', <f-args>, '%:p:h/*.log')
+autocmd FileType vimjournal command! -nargs=1 SearchIndented call Grep(HEADER.' .*', <f-args>, '%:p:h/*.log')
+autocmd FileType vimjournal command! -nargs=1 SearchOutdented call Grep(HEADER.'[^ ]\@=.*', <f-args>, '%:p:h/*.log')
+autocmd FileType vimjournal command! -nargs=1 SearchContent call Grep('', <f-args>, '%:p:h/*.log')
 
 " display the quickfix list in a tab with no formatting
 function DisplayVimjournalQuickfixTab()
