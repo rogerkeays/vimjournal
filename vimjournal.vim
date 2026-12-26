@@ -172,54 +172,16 @@ function DisplayVimjournalQuickfixTab()
 endfunction
 autocmd FileType vimjournal hi QuickFixLine ctermbg=None
 
-" sort the quickfix list by date and update the view
-function SortByDate()
-  call setqflist(sort(getqflist(), { x, y -> y.text[0:13] < x.text[0:13] }))
+" sort the quickfix and update the view
+function SortQuickfix(fn)
+  call setqflist(sort(getqflist(), { x, y -> a:fn(x) > a:fn(y) }))
   call DisplayVimjournalQuickfixTab()
 endfunction
-autocmd FileType vimjournal command! DateSort call SortByDate()
-
-" sort the quickfix list by stars and update the view
-function SortByStars()
-  call setqflist(sort(getqflist(), { x, y -> y.text[14]->ToStars() - x.text[14]->ToStars() }))
-  call DisplayVimjournalQuickfixTab()
-endfunction
-function ToStars(char)
-  if a:char == '*' || a:char == '5' | return 5
-  elseif a:char == '+' || a:char == '4' | return 4
-  elseif a:char == '=' || a:char == '3' | return 3
-  elseif a:char == '-' || a:char == '2' | return 2
-  elseif a:char == 'x' || a:char == '1' | return 1
-  else | return 0 | endif
-endfunction
-autocmd FileType vimjournal command! StarSort call SortByStars()
-
-" sort the quickfix list by title and update the view
-function SortByTitle()
-  call setqflist(sort(getqflist(), { x, y -> y.text[16:] < x.text[16:] }))
-  call DisplayVimjournalQuickfixTab()
-endfunction
-autocmd FileType vimjournal command! TitleSort call SortByTitle()
-
-" sort the quickfix list by reference tags and update the view
-function SortByRef()
-  call setqflist(sort(getqflist(), { x, y -> y.text->GetRef() < x.text->GetRef() }))
-  call DisplayVimjournalQuickfixTab()
-endfunction
-function GetRef(text)
-  return a:text->matchstr(" :[^ ]\\+")
-endfunction
-autocmd FileType vimjournal command! RefSort call SortByRef()
-
-" sort the quickfix list by slash tag and update the view
-function SortBySlash()
-  call setqflist(sort(getqflist(), { x, y -> y.text->GetSlashTag() < x.text->GetSlashTag() }))
-  call DisplayVimjournalQuickfixTab()
-endfunction
-function GetSlashTag(text)
-  return a:text->matchstr(" /[^ ]\\+")
-endfunction
-autocmd FileType vimjournal command! SlashSort call SortBySlash()
+autocmd FileType vimjournal command! TitleSort call SortQuickfix({ x -> x.text[16:] })
+autocmd FileType vimjournal command! StarSort call SortQuickfix({ x -> ["*","+","=","-","x",">"]->index(x.text[14]) })
+autocmd FileType vimjournal command! DateSort call SortQuickfix({ x -> x.text[0:13] })
+autocmd FileType vimjournal command! RefSort call SortQuickfix({ x -> x.text->matchstr(" :[^ ]\\+") })
+autocmd FileType vimjournal command! SlashSort call SortQuickfix({ x -> x.text->matchstr(" /[^ ]\\+") })
 
 " execute commands on header lines
 autocmd FileType vimjournal command! -nargs=1 Headers g`^[0-9X]\{8}_[0-9X]\{4} .|`<args>
